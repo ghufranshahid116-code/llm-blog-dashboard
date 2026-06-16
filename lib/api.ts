@@ -110,8 +110,51 @@ export interface TaskResponse {
 export interface TaskStatus {
   task_id: string;
   status: string;
-  result?: any;
+  result?: GenerateTaskResult;
   error?: string;
+}
+
+export interface UpcomingGame {
+  id: string;
+  away_team: string;
+  home_team: string;
+  commence_time: string;
+  sport_key: string;
+  has_odds: boolean;
+  has_article: boolean | null;
+  moneyline?: Record<string, number>;
+}
+
+export interface UpcomingGamesResponse {
+  games: UpcomingGame[];
+  total: number;
+  date_range: { from: string; to: string };
+}
+
+export interface GeneratePreviewsRequest {
+  sport: string;
+  blogs?: string[];
+  from_date?: string;
+  to_date?: string;
+  game_ids?: string[];
+}
+
+export interface GeneratePreviewsResponse {
+  message: string;
+  task_id: string;
+  status: string;
+  monitor_url: string;
+  game_count?: number;
+  estimated_articles?: number;
+}
+
+export interface GenerateTaskResult {
+  requested_games?: number;
+  processed_games?: number;
+  skipped_no_odds?: number;
+  articles_created?: number;
+  blogs?: string[];
+  not_found_game_ids?: string[];
 }
 
 
@@ -126,13 +169,23 @@ export const sportsApi = {
   },
 
   // --- Generate Previews ---
-  generatePreviews: async (data: { sport: string; blogs?: string[] }) => {
-    const res = await api.post('/generate/previews', data)
+  generatePreviews: async (data: GeneratePreviewsRequest) => {
+    const res = await api.post<GeneratePreviewsResponse>('/generate/previews', data)
     return res.data
   },
 
-  generatePreviewsSync: async (data: { sport: string; blogs?: string[] }) => {
-    const res = await api.post('/generate/previews/sync', data)
+  generatePreviewsSync: async (data: GeneratePreviewsRequest) => {
+    const res = await api.post<GeneratePreviewsResponse>('/generate/previews/sync', data)
+    return res.data
+  },
+
+  getUpcomingGames: async (params: {
+    sport: string;
+    from_date: string;
+    to_date: string;
+    blog_id?: number;
+  }) => {
+    const res = await api.get<UpcomingGamesResponse>('/games/upcoming', { params })
     return res.data
   },
 

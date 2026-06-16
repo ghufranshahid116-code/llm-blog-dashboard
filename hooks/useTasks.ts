@@ -1,6 +1,6 @@
 // File: hooks/useTasks.ts
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { sportsApi } from '../lib/api'
+import { sportsApi, GeneratePreviewsRequest } from '../lib/api'
 import toast from 'react-hot-toast'
 
 const getErrorMessage = (error: any) => {
@@ -46,10 +46,10 @@ export const useCancelTask = () => {
 export const useGeneratePreviews = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (payload: { sport?: string; blogs?: string[] }) => {
+    mutationFn: async (payload: GeneratePreviewsRequest) => {
       const response = await sportsApi.generatePreviews({
+        ...payload,
         sport: payload.sport || 'NHL',
-        blogs: payload.blogs,
       })
       return response
     },
@@ -67,10 +67,10 @@ export const useGeneratePreviews = () => {
 export const useGeneratePreviewsSync = () => {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (payload: { sport?: string; blogs?: string[] }) => {
+    mutationFn: async (payload: GeneratePreviewsRequest) => {
       const response = await sportsApi.generatePreviewsSync({
+        ...payload,
         sport: payload.sport || 'NHL',
-        blogs: payload.blogs,
       })
       return response
     },
