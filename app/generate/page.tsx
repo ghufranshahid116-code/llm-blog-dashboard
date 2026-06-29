@@ -119,8 +119,7 @@ export default function GeneratePage() {
   const selectedBlogs = watch('blogs') || []
   const selectedSport = watch('sport') || sports[0]?.name || ''
 
-  const blogCount =
-    selectedBlogs.length > 0 ? selectedBlogs.length : blogs?.length ?? 0
+  const blogCount = selectedBlogs.length
 
   const optionalBlogId =
     selectedBlogs.length === 1
@@ -241,6 +240,11 @@ export default function GeneratePage() {
   const clearSelection = () => setSelectedGameIds(new Set())
 
   const onSubmit = async (data: GenerateFormData) => {
+    if (!data.blogs?.length) {
+      toast.error('Select at least one blog to generate')
+      return
+    }
+
     const gameIds = Array.from(selectedGameIds)
     if (gameIds.length === 0) {
       toast.error('Select at least one game to generate')
@@ -257,7 +261,7 @@ export default function GeneratePage() {
     try {
       const payload = {
         sport: data.sport,
-        blogs: data.blogs?.length ? data.blogs : undefined,
+        blogs: data.blogs,
         from_date: fromDate,
         to_date: toDate,
         game_ids: gameIds,
@@ -296,7 +300,11 @@ export default function GeneratePage() {
     !!activeTaskId && !!taskStatus && !isTaskTerminal(taskStatus)
 
   const canGenerate =
-    !gamesLoading && !generating && selectedCount > 0 && !taskInProgress
+    !gamesLoading &&
+    !generating &&
+    selectedBlogs.length > 0 &&
+    selectedCount > 0 &&
+    !taskInProgress
 
   if (sportsLoading || blogsLoading) {
     return (
@@ -389,8 +397,8 @@ export default function GeneratePage() {
                   Select Blogs
                 </label>
                 <p className="text-sm text-gray-600 mb-3">
-                  Choose blogs to generate for (leave empty for all). Select exactly
-                  one blog to see &quot;Already generated&quot; badges on games.
+                  Select at least one blog. Choose exactly one to see
+                  &quot;Already generated&quot; badges on games.
                 </p>
                 <div className="space-y-2 max-h-60 overflow-y-auto p-2 border border-gray-200 rounded-lg">
                   {blogs?.map((blog) => (
@@ -424,9 +432,11 @@ export default function GeneratePage() {
                 </div>
                 <div className="mt-2 text-sm text-gray-500">
                   Selected: {selectedBlogs.length} of {blogs?.length ?? 0} blogs
-                  {selectedBlogs.length === 0 && blogs?.length
-                    ? ` (all ${blogs.length} will be used)`
-                    : ''}
+                  {selectedBlogs.length === 0 && (
+                    <span className="text-amber-600 ml-1">
+                      — select at least one to continue
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -604,7 +614,7 @@ export default function GeneratePage() {
               <div className="flex justify-between">
                 <span className="text-gray-600">Blogs</span>
                 <span className="font-medium">
-                  {selectedBlogs.length || blogs?.length || 0}
+                  {selectedBlogs.length || '—'}
                 </span>
               </div>
               <div className="flex justify-between">
